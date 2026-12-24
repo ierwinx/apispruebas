@@ -47,8 +47,8 @@ public class AlumnoService {
         return alumnoRepository.findAll();
     }
 
-    public List<Alumno> obtenerPorGurpoA() {
-        return alumnoRepository.findByGradoAndGrupo("3", "A");
+    public Optional<Alumno> obtenerid(Long id) {
+        return alumnoRepository.findById(id);
     }
 
     // Guarda la foto en <directorio>/<id>/profilefoto.<formato>, reemplazando la anterior

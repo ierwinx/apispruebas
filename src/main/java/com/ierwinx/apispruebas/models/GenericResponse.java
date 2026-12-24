@@ -1,7 +1,9 @@
 package com.ierwinx.apispruebas.models;
 
-public record GenericResponse (
-    String mensaje
-) {
+import java.util.List;
 
-}
+public record GenericResponse<T>(
+    String mensaje,
+    T datos,
+    List<ErrorDetalle> errores
+) { }
