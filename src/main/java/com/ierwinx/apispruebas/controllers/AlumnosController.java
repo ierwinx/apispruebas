@@ -4,37 +4,42 @@ import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.ierwinx.apispruebas.entities.Alumno;
 import com.ierwinx.apispruebas.models.AlumnoRequest;
-import com.ierwinx.apispruebas.models.GenericResponse;
 import com.ierwinx.apispruebas.models.ErrorDetalle;
+import com.ierwinx.apispruebas.models.GenericResponse;
 import com.ierwinx.apispruebas.services.AlumnoService;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("/alumnos")
 public class AlumnosController {
 
     private final AlumnoService alumnoService;
+    private final PagedResourcesAssembler<Alumno> pagedAssembler;
 
-    public AlumnosController(AlumnoService alumnoService) {
+    public AlumnosController(AlumnoService alumnoService, PagedResourcesAssembler<Alumno> pagedAssembler) {
         this.alumnoService = alumnoService;
+        this.pagedAssembler = pagedAssembler;
     }
 
     @GetMapping("/findAll")
@@ -47,12 +52,13 @@ public class AlumnosController {
     }
 
     @GetMapping("/findAllperPage")
-    public ResponseEntity<GenericResponse<Page<Alumno>>> obtenerTodos(@PageableDefault(size = 10, sort = "id") Pageable pagina) {
+    public ResponseEntity<GenericResponse<PagedModel<EntityModel<Alumno>>>> obtenerTodos(@PageableDefault(size = 10, sort = "id") Pageable pagina) {
         Page<Alumno> alumnos = alumnoService.getAllAlumnosPaginado(pagina);
         if (alumnos == null || alumnos.isEmpty()) {
             return ResponseEntity.badRequest().body(new GenericResponse<>("No hay informacion en la bd", null, null));
         }
-        return ResponseEntity.status(HttpStatus.OK).body(new GenericResponse<>("lista de alumnos", alumnos, null));
+        PagedModel<EntityModel<Alumno>> salida = pagedAssembler.toModel(alumnos);
+        return ResponseEntity.status(HttpStatus.OK).body(new GenericResponse<>("lista de alumnos", salida, null));
     }
 
     @GetMapping("/findBy/{id}")
