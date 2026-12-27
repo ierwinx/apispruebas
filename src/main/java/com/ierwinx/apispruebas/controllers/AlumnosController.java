@@ -27,11 +27,13 @@ import com.ierwinx.apispruebas.models.ErrorDetalle;
 import com.ierwinx.apispruebas.models.GenericResponse;
 import com.ierwinx.apispruebas.services.AlumnoService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/alumnos")
+@Tag(name = "Alumnos", description = "CRUD con la informacion de los alumnos") // esto es solo para el swagger
 public class AlumnosController {
 
     private final AlumnoService alumnoService;

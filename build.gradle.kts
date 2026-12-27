@@ -18,10 +18,11 @@ repositories {
 }
 
 dependencies {
-	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	implementation("org.springframework.boot:spring-boot-starter-validation")
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
-	implementation("org.springframework.boot:spring-boot-starter-hateoas")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa") // entidades de BD
+	implementation("org.springframework.boot:spring-boot-starter-validation") // validaciones de modelos
+	implementation("org.springframework.boot:spring-boot-starter-webmvc") // controlles normales y controllers api rest
+	implementation("org.springframework.boot:spring-boot-starter-hateoas") //para las paginaciones
+	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1") // para los swggers
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
