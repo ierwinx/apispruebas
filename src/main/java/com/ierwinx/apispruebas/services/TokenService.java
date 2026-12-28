@@ -21,7 +21,7 @@ import com.ierwinx.apispruebas.models.TokenResponse;
 @Service
 public class TokenService {
 
-    public final Duration VIGENCIA = Duration.ofHours(1);
+    public final Duration vigencia = Duration.ofHours(1);
 
     private final AuthenticationManager autenticacion;
     private final JwtEncoder codificador;
@@ -45,14 +45,14 @@ public class TokenService {
         JwtClaimsSet datos = JwtClaimsSet.builder()
             .issuer("escuela-api")
             .subject(usuario.getName())
-            .expiresAt(ahora.plus(VIGENCIA))
+            .expiresAt(ahora.plus(vigencia))
             .claim("rol", rol)
             .build();
         JwsHeader encabezado = JwsHeader.with(MacAlgorithm.HS256).build();
 
         String strToken = codificador.encode(JwtEncoderParameters.from(encabezado, datos)).getTokenValue();
 
-        return new TokenResponse(strToken, "Bearer", VIGENCIA.toSeconds());
+        return new TokenResponse(strToken, "Bearer", vigencia.toSeconds());
     }
     
 }

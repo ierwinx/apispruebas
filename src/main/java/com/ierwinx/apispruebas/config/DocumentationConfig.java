@@ -1,8 +1,12 @@
 package com.ierwinx.apispruebas.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.context.annotation.Bean;
@@ -25,7 +29,12 @@ public class DocumentationConfig {
                 Pruebitas de mensajes lol
                 """)
                 .license(new License().name("Licencia propietaria de la escuelita 2026"))
-        );
+            )
+            // El botón "Authorize" de Swagger UI: se pega el token y va en cada petición
+            .components(new Components().addSecuritySchemes("token", new SecurityScheme()
+                    .type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
+            .addSecurityItem(new SecurityRequirement().addList("token"));
+        
     }
 
 }

@@ -3,6 +3,7 @@ package com.ierwinx.apispruebas.config;
 import com.ierwinx.apispruebas.entities.Rol;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -82,8 +83,13 @@ public class SeguridadConfig {
         return NimbusJwtDecoder.withSecretKey(llave).macAlgorithm(MacAlgorithm.HS256).build();
     }
 
+    @Bean
+    public Clock reloj() {
+        return Clock.systemUTC();
+    }
+
     // Revisa correo y contraseña contra la tabla usuarios; lo usa TokenServicio.
-     @Bean
+    @Bean
     public AuthenticationManager autenticacion(UserDetailsService usuarios, PasswordEncoder codificador) {
         DaoAuthenticationProvider proveedor = new DaoAuthenticationProvider(usuarios);
         proveedor.setPasswordEncoder(codificador);
