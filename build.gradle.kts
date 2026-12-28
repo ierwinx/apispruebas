@@ -23,11 +23,14 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc") // controlles normales y controllers api rest
 	implementation("org.springframework.boot:spring-boot-starter-hateoas") //para las paginaciones
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1") // para los swggers
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-hateoas-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
