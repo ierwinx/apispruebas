@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 
 import jakarta.persistence.EntityNotFoundException;
 import com.ierwinx.apispruebas.entities.Alumno;
@@ -27,6 +29,7 @@ import com.ierwinx.apispruebas.repositories.AlumnoRepository;
 @Service
 public class AlumnoService {
     
+    private static final String CACHE = "alumnos-paginados";
     private static final String NOMBRE_FOTO = "profilefoto";
 
     private final AlumnoRepository alumnoRepository;
@@ -38,6 +41,7 @@ public class AlumnoService {
         this.alumnoRepository = alumnoRepository;
     }
 
+    @Cacheable(cacheNames = CACHE) // permite que se haga cache de las paginas por 5 minutos y no mas de 100 entradas -> ver properties
     public Page<Alumno> getAllAlumnosPaginado(Pageable paginacion) {
         //return alumnoRepository.findAll(PageRequest.of(pagina, 10));
         return alumnoRepository.findAll(paginacion);
@@ -112,9 +116,8 @@ public class AlumnoService {
         );
     }
 
-    // Primero se guarda el alumno porque la carpeta de la foto lleva su id;
-    // si la foto falla, la transacción deshace el alta
-    @Transactional
+    @CacheEvict(cacheNames = CACHE, allEntries = true)  // con eso invalido la cache y le digo que el siguiente que consulte todo pagina si consulte la bd y se guarde de nuevo en el cache
+    @Transactional // es mas de SQL, la anotación protege la parte de base de datos de la operación; no hace que la escritura de la foto ni la caché participen en una transacción de BD. Por defecto, Spring revierte ante excepciones no verificadas, como UncheckedIOException; las excepciones verificadas requieren configuración adicional para provocar rollback.
     public Alumno guardar(AlumnoRequest alumno) {
         Alumno alumno2 = new Alumno(alumno.nombre(), alumno.apellidos(), alumno.fechaNacimiento(), alumno.matricula(), alumno.grado(), alumno.grupo(), null);
         Alumno guardado = alumnoRepository.save(alumno2);
@@ -122,6 +125,8 @@ public class AlumnoService {
         return guardado;
     }
 
+    @CacheEvict(cacheNames = CACHE, allEntries = true) // con eso invalido la cache y le digo que el siguiente que consulte todo pagina si consulte la bd y se guarde de nuevo en el cache
+    @Transactional
     public Alumno actualizar(AlumnoRequest alumno, Long id) {
         Alumno alumnoExistente = alumnoRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Alumno no encontrado: " + id));
         alumnoExistente.setNombre(alumno.nombre());
@@ -139,6 +144,8 @@ public class AlumnoService {
         return alumnoRepository.save(alumnoExistente);
     }
 
+    @CacheEvict(cacheNames = CACHE, allEntries = true) // con eso invalido la cache y le digo que el siguiente que consulte todo pagina si consulte la bd y se guarde de nuevo en el cache
+    @Transactional
     public void eliminar(Long id) {
         alumnoRepository.deleteById(id);
     }
